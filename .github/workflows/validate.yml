@@ -1,0 +1,23 @@
+name: validate-skill
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Validate skill structure
+        run: python skills/paper-card/scripts/validate_skill.py skills/paper-card
+      - name: Smoke test card generation
+        run: |
+          printf '信息熵是对平均不确定度的度量。信道编码定理指出，只要传输速率低于信道容量，就能以任意小的错误概率可靠传输。数据压缩利用数据中的冗余。\n' > /tmp/demo.txt
+          python skills/paper-card/scripts/make_card.py /tmp/demo.txt --title 冒烟测试 --out /tmp/card.md
+          test -s /tmp/card.md
+          grep -q "## 一句话概括" /tmp/card.md
